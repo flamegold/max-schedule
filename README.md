@@ -1,4 +1,4 @@
-# Расписание НВГУ · мини-приложение MAX
+# Расписание MAX · мини-приложение
 
 Расписание по группе, преподавателю или аудитории, с избранным. В репозитории интерфейс и API мини-приложения. Запускать отдельный процесс чат-бота не нужно.
 
@@ -8,8 +8,8 @@
 
 1. Скачайте проект и создайте файл настроек:
    ```sh
-   git clone https://github.com/flamegold/max-timetable-miniapp.git
-   cd max-timetable-miniapp
+   git clone https://github.com/flamegold/max-schedule.git
+   cd max-schedule
    cp .env.example .env
    ```
    В `.env` укажите `BOT_TOKEN`, [данные своей базы](#настройка-mysql) и `RUZ_BASE_URL` (адрес своего сервиса расписания).
