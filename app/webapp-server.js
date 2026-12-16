@@ -22,13 +22,14 @@ import {
     saveUserSavedGroup,
     saveUserSavedLecturer,
 } from "../db.mjs";
-import { getAuditoriums, getFaculties, getGroups, getLecturers, getLessons, pingScheduleService, weekLabel, weekRange } from "./schedule.js";
+import { getAuditoriums, getFaculties, getGroups, getLecturers, getLessons, getRuzBaseUrl, pingScheduleService, weekLabel, weekRange } from "./schedule.js";
 import { validateWebAppInitData } from "./webapp-auth.js";
 import { createLessonsCache } from "./lessons-cache.js";
 import { warmLessons } from "./lessons-warmup.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, "..", ".env") });
+getRuzBaseUrl();
 const WEBAPP_DIR = path.join(__dirname, "dist");
 const lessonsCache = createLessonsCache({ dir: path.join(__dirname, ".cache", "lessons") });
 

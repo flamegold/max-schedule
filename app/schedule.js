@@ -1,6 +1,19 @@
 import axios from "axios";
 
-const BASE = String(process.env.RUZ_BASE_URL || "https://tm.nvsu.ru/tm/RUZService/RUZService.svc").trim();
+export function getRuzBaseUrl(value = process.env.RUZ_BASE_URL) {
+    const raw = String(value ?? "").trim();
+    if (!raw) throw new Error("Укажите RUZ_BASE_URL в .env");
+    let url;
+    try {
+        url = new URL(raw);
+    } catch {
+        throw new Error("RUZ_BASE_URL должен быть полным HTTP(S)-адресом");
+    }
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+        throw new Error("RUZ_BASE_URL должен быть HTTP(S)-адресом без логина, пароля и параметров");
+    }
+    return url.href.replace(/\/+$/, "");
+}
 
 // Без таймаута зависший tm подвешивает запросы мини-приложения. По таймауту axios
 // бросает ошибку, и сервер отдаёт кэш (как при падении tm).
@@ -8,17 +21,17 @@ const LESSONS_TIMEOUT_MS = 10_000;
 const LISTS_TIMEOUT_MS = 20_000;
 
 export async function pingScheduleService(timeoutMs = 3000) {
-    await axios.get(`${BASE}/faculties`, { timeout: timeoutMs });
+    await axios.get(`${getRuzBaseUrl()}/faculties`, { timeout: timeoutMs });
     return true;
 }
 
 export async function getFaculties() {
-    const r = await axios.get(`${BASE}/faculties`, { timeout: LISTS_TIMEOUT_MS });
+    const r = await axios.get(`${getRuzBaseUrl()}/faculties`, { timeout: LISTS_TIMEOUT_MS });
     return r.data.filter(f => !f.name.startsWith("!"));
 }
 
 export async function getLecturers() {
-    const r = await axios.get(`${BASE}/lecturers`, { timeout: LISTS_TIMEOUT_MS });
+    const r = await axios.get(`${getRuzBaseUrl()}/lecturers`, { timeout: LISTS_TIMEOUT_MS });
     return r.data.filter(l => {
         const name = (l.shortFIO || l.fio || "").trim();
         const chair = (l.chair || "").trim();
@@ -29,7 +42,7 @@ export async function getLecturers() {
 }
 
 export async function getAuditoriums() {
-    const r = await axios.get(`${BASE}/auditoriums`, { timeout: LISTS_TIMEOUT_MS });
+    const r = await axios.get(`${getRuzBaseUrl()}/auditoriums`, { timeout: LISTS_TIMEOUT_MS });
     return r.data.filter(a => {
         const name = String(a.name || "").trim();
         const number = String(a.number || "").trim();
@@ -38,7 +51,7 @@ export async function getAuditoriums() {
 }
 
 export async function getGroups() {
-    const r = await axios.get(`${BASE}/groups`, { timeout: LISTS_TIMEOUT_MS });
+    const r = await axios.get(`${getRuzBaseUrl()}/groups`, { timeout: LISTS_TIMEOUT_MS });
     const stripService = (s) => String(s || "").replace(/^!\s*/, "").trim();
     return r.data
         .filter(g => {
@@ -63,7 +76,7 @@ export async function getLessons(target, fromDate, toDate) {
     if (lecturerOid) params.lectureroid = lecturerOid;
     if (auditoriumOid) params.auditoriumoid = auditoriumOid;
 
-    const r = await axios.get(`${BASE}/lessons`, { params, timeout: LESSONS_TIMEOUT_MS });
+    const r = await axios.get(`${getRuzBaseUrl()}/lessons`, { params, timeout: LESSONS_TIMEOUT_MS });
     // Пары с типом «КСР» в расписании не показываем.
     return (Array.isArray(r.data) ? r.data : []).filter(
         (l) => String(l?.kindOfWork || "").trim().toUpperCase() !== "КСР",

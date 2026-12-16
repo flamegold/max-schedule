@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { validateWebAppInitData } from "../app/webapp-auth.js";
-import { weekRange } from "../app/schedule.js";
+import { getRuzBaseUrl, weekRange } from "../app/schedule.js";
 
 function signedData(date) {
     const fields = new URLSearchParams({ auth_date: String(date), user: JSON.stringify({ id: 1001 }) });
@@ -24,4 +24,11 @@ test("отклоняет запрос без данных, с другим то�
 
 test("неделя начинается в понедельник по Москве", () => {
     assert.deepEqual(weekRange(0, new Date("2026-12-13T21:15:00Z")), ["2026.12.14", "2026.12.19"]);
+});
+
+
+test("РУЗ настраивается явно, без адреса по умолчанию", () => {
+    assert.throws(() => getRuzBaseUrl(""), /Укажите RUZ_BASE_URL/);
+    assert.throws(() => getRuzBaseUrl("file:///notes"), /HTTP/);
+    assert.equal(getRuzBaseUrl("https://example.test/ruz/"), "https://example.test/ruz");
 });
