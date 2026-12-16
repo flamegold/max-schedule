@@ -1,0 +1,33 @@
+{
+  "type": "module",
+  "scripts": {
+    "webapp": "node app/webapp-server.js",
+    "webapp:build": "vite build",
+    "webapp:api": "HOST=127.0.0.1 PORT=3100 WEBAPP_DEV_ALLOW_NO_INITDATA=1 node app/webapp-server.js",
+    "webapp:dev": "concurrently -k -n api,ui \"npm run webapp:api\" \"vite\"",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@maxhub/max-ui": "^0.1.12",
+    "axios": "^1.6.5",
+    "date-fns": "^4.1.0",
+    "dotenv": "^16.4.5",
+    "lucide-react": "^0.562.0",
+    "mysql2": "^3.20.0",
+    "react": "^18.3.1",
+    "react-day-picker": "^9.13.0",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.2",
+    "concurrently": "^9.2.1",
+    "vite": "^7.3.0"
+  },
+  "name": "max-timetable-miniapp",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "private": true,
+  "license": "MIT"
+}
